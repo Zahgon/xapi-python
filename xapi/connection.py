@@ -16,7 +16,7 @@ class Connection():
 
     def skip_delay(self):
         """Dispatch the next request without the 200ms delay"""
-        self._last_request_time = None
+        pass
 
     async def connect(self, url):
         try:
@@ -35,26 +35,10 @@ class Connection():
             raise ConnectionClosed("Connection refused")
 
     async def disconnect(self):
-        try:
-            if self._conn:
-                await self._conn.close()
-
-        except websockets.exceptions.ConnectionClosed:
-            pass
-
-        self._conn = None
+        pass
 
     async def listen(self):
-        try:
-            if self._conn:
-                async for message in self._conn:
-                    yield json.loads(message)
-            else:
-                raise ConnectionClosed("Not connected")
-
-        except websockets.exceptions.WebSocketException as e:
-            self._conn = None
-            raise ConnectionClosed(f"WebSocket exception: {e}")
+        pass
 
     async def _request(self, command):
         if self._last_request_time is not None:

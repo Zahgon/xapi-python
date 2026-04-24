@@ -16,11 +16,7 @@ class TradeCmdType(click.ParamType):
         self.cmds = xapi.TradeCmd.__members__.keys()
 
     def convert(self, value, param, ctx):
-        try:
-            return xapi.TradeCmd[value.upper()]
-        except KeyError:
-            self.fail(f"{value} is not a valid trade command.\n" +
-                f"Expected one of: [{', '.join(self.cmds)}]", param, ctx)
+        pass
 
 class TradeTypeType(click.ParamType):
     name = "TRADE_TYPE"
@@ -29,11 +25,7 @@ class TradeTypeType(click.ParamType):
         self.types = xapi.TradeType.__members__.keys()
 
     def convert(self, value, param, ctx):
-        try:
-            return xapi.TradeType[value.upper()]
-        except KeyError:
-            self.fail(f"{value} is not a valid trade type.\n" +
-                f"Expected one of: [{', '.join(self.types)}]", param, ctx)
+        pass
 
 class PeriodCodeType(click.ParamType):
     name = "PERIOD_CODE"
@@ -42,11 +34,7 @@ class PeriodCodeType(click.ParamType):
         self.codes = [key[7:] for key in xapi.PeriodCode.__members__.keys()] # trim "PERIOD_"
 
     def convert(self, value, param, ctx):
-        try:
-            return xapi.PeriodCode[f"PERIOD_{value.upper()}"]
-        except KeyError:
-            self.fail(f"{value} is not a valid period code.\n" +
-                f"Expected one of: [{', '.join(self.codes)}]", param, ctx)
+        pass
 
 class DateTimeType(click.ParamType):
     name = 'DATETIME'
@@ -61,22 +49,7 @@ class DateTimeType(click.ParamType):
         ]
 
     def convert(self, value, param, ctx):
-        try:
-            value = float(value)
-            if value < 1e10: # if value is in seconds
-                value *= 1000
-            return int(value)
-        except ValueError:
-            pass
-
-        for format in self.formats[1:]:
-            try:
-                return int(datetime.datetime.strptime(value, format).timestamp() * 1000)
-            except ValueError:
-                pass
-
-        self.fail(f"{value} is not a valid datetime.\n" +
-            f"Expected one of: [{', '.join(self.formats)}]", param, ctx)
+        pass
 
 @click.group()
 @click.option(
@@ -95,152 +68,13 @@ class DateTimeType(click.ParamType):
 @click.version_option(xapi.__version__)
 @click.pass_context
 def cli(ctx, credentials_file, account_id, password, host, type, safe):
-    ctx.ensure_object(dict)
-
-    def load(file):
-        if os.path.exists(file):
-            with open(file, "r") as f:
-                return json.load(f)
-        return None
-
-    if account_id is None:
-        credentials = load(credentials_file) or \
-                      load(os.path.join(".", "credentials.json")) or \
-                      load(os.path.join(os.path.expanduser("~"), ".xapi-python", "credentials.json"))
-
-        if credentials:
-            ctx.obj['credentials'] = credentials
-            return
-
-        account_id = click.prompt("Account ID")
-
-    if password is None:
-        password = click.prompt("Password", hide_input=True)
-
-    ctx.obj['credentials'] = {
-        "accountId": account_id,
-        "password": password,
-        "host": host,
-        "type": type,
-        "safe": safe
-    }
+    pass
 
 def print_csv(arr):
-    if not arr:
-        return
-
-    if not isinstance(arr, list):
-        arr = [arr]
-
-    if 'csv_writer' not in globals():
-        global csv_writer
-        csv_writer = csv.DictWriter(sys.stdout, fieldnames=arr[0].keys())
-        csv_writer.writeheader()
-
-    csv_writer.writerows(arr)
+    pass
 
 def run(ctx, **kwds):
-    async def run():
-        while True:
-            try:
-                async with await xapi.connect(**ctx.obj['credentials']) as x:
-                    command = ctx.command.name
-                    if command == "get-all-symbols":
-                        result = await x.socket.getAllSymbols()
-                    elif command == "get-calendar":
-                        result = await x.socket.getCalendar()
-                    elif command == "get-chart-last-request":
-                        result = await x.socket.getChartLastRequest(kwds['symbol'], kwds['start'], kwds['period'])
-                    elif command == "get-chart-range-request":
-                        result = await x.socket.getChartRangeRequest(kwds['symbol'], kwds['start'], kwds['end'], kwds['period'], kwds['ticks'])
-                    elif command == "get-commission-def":
-                        result = await x.socket.getCommissionDef(kwds['symbol'], kwds['volume'])
-                    elif command == "get-current-user-data":
-                        result = await x.socket.getCurrentUserData()
-                    elif command == "get-ibs-history":
-                        result = await x.socket.getIbsHistory(kwds['start'], kwds['end'])
-                    elif command == "get-margin-level":
-                        result = await x.socket.getMarginLevel()
-                    elif command == "get-margin-trade":
-                        result = await x.socket.getMarginTrade(kwds['symbol'], kwds['volume'])
-                    elif command == "get-news":
-                        result = await x.socket.getNews(kwds['start'], kwds['end'])
-                    elif command == "get-profit-calculation":
-                        result = await x.socket.getProfitCalculation(kwds['symbol'], kwds['cmd'], kwds['volume'], kwds['open'], kwds['close'])
-                    elif command == "get-server-time":
-                        result = await x.socket.getServerTime()
-                    elif command == "get-step-rules":
-                        result = await x.socket.getStepRules()
-                    elif command == "get-symbol":
-                        result = await x.socket.getSymbol(kwds['symbol'])
-                    elif command == "get-tick-prices":
-                        result = await x.socket.getTickPrices(kwds['symbols'], kwds['timestamp'], kwds['level'])
-                    elif command == "get-trade-records":
-                        result = await x.socket.getTradeRecords(kwds['orders'])
-                    elif command == "get-trades":
-                        result = await x.socket.getTrades(kwds['opened_only'])
-                    elif command == "get-trades-history":
-                        result = await x.socket.getTradesHistory(kwds['start'], kwds['end'])
-                    elif command == "get-trading-hours":
-                        result = await x.socket.getTradingHours(kwds['symbols'])
-                    elif command == "get-version":
-                        result = await x.socket.getVersion()
-                    elif command == "listen-balance":
-                        await x.stream.getBalance()
-                    elif command == "listen-candles":
-                        await x.stream.getCandles(kwds['symbol'])
-                    elif command == "listen-news":
-                        await x.stream.getNews()
-                    elif command == "listen-profits":
-                        await x.stream.getProfits()
-                    elif command == "listen-tick-prices":
-                        await x.stream.getTickPrices(kwds['symbol'], kwds['min_arrival_time'], kwds['max_level'])
-                    elif command == "listen-trades":
-                        await x.stream.getTrades()
-                    elif command == "listen-trade-status":
-                        await x.stream.getTradeStatus()
-                    elif command == "trade-transaction":
-                        result = await x.socket.tradeTransaction(kwds['symbol'], kwds['cmd'], kwds['type'], kwds['price'], kwds['volume'],
-                            kwds['sl'], kwds['tp'], kwds['order'], kwds['expiration'], kwds['offset'], kwds['custom_comment'])
-                    else:
-                        print(f"Unknown command: {command}", file=sys.stderr)
-                        return
-
-                    if command.startswith("listen"):
-                        async for message in x.stream.listen():
-                            if kwds.get("csv"):
-                                print_csv(message.get('data'))
-                            else:
-                                print(json.dumps(message.get('data'), indent=None))
-
-                    if result.get('status'):
-                        returnData = result.get('returnData')
-                        if returnData:
-                            if kwds.get("csv"):
-                                if command.startswith("get-chart"):
-                                    print_csv(returnData.get('rateInfos'))
-                                else:
-                                    print_csv(returnData)
-                            else:
-                                print(json.dumps(returnData, indent=2))
-                    else:
-                        print(f"Failed: {result}", file=sys.stderr)
-                    return
-
-            except xapi.LoginFailed as e:
-                print(f"Log in failed: {e}", file=sys.stderr)
-                return
-
-            except xapi.ConnectionClosed as e:
-                print(f"Connection closed: {e}, reconnecting ...", file=sys.stderr)
-                await asyncio.sleep(1)
-                continue
-
-    try:
-        asyncio.run(run())
-
-    except KeyboardInterrupt:
-        pass
+    pass
 
 click.csv_option = click.option("--csv", default=False, help="Output in CSV format. Default is JSON.", is_flag=True)
 
@@ -251,7 +85,7 @@ def get_all_symbols(ctx, csv):
     """
     Gets all symbols.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("get-calendar", short_help="Gets the calendar information.")
 @click.csv_option
@@ -260,7 +94,7 @@ def get_calendar(ctx, csv):
     """
     Gets the calendar information.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("get-chart-last-request", short_help="Gets the chart last request information.")
 @click.argument("symbol")
@@ -276,7 +110,7 @@ def get_chart_last_request(ctx, symbol, start, period, csv):
     Arguments:
         SYMBOL: Symbol (e.g., EURUSD).
     """
-    run(ctx, symbol=symbol, start=start, period=period, csv=csv)
+    pass
 
 @cli.command("get-chart-range-request", short_help="Gets the chart range request information.")
 @click.argument("symbol")
@@ -294,7 +128,7 @@ def get_chart_range_request(ctx, symbol, start, end, period, ticks, csv):
     Arguments:
         SYMBOL: Symbol (e.g., EURUSD).
     """
-    run(ctx, symbol=symbol, start=start, end=end, period=period, ticks=ticks, csv=csv)
+    pass
 
 @cli.command("get-commission-def", short_help="Gets the commission definition.")
 @click.argument("symbol")
@@ -309,7 +143,7 @@ def get_commission_def(ctx, symbol, volume, csv):
     Arguments:
         SYMBOL: Symbol (e.g., EURUSD).
     """
-    run(ctx, symbol=symbol, volume=volume, csv=csv)
+    pass
 
 @cli.command("get-current-user-data", short_help="Gets the current user data.")
 @click.csv_option
@@ -318,7 +152,7 @@ def get_current_user_data(ctx, csv):
     """
     Gets the current user data.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("get-ibs-history", short_help="Gets the IBS history.")
 @click.option("--start", type=DateTimeType(), default=0, help="Start time.")
@@ -329,7 +163,7 @@ def get_ibs_history(ctx, start, end, csv):
     """
     Gets the IBS history.
     """
-    run(ctx, start=start, end=end, csv=csv)
+    pass
 
 @cli.command("get-margin-level", short_help="Gets the margin level.")
 @click.csv_option
@@ -338,7 +172,7 @@ def get_margin_level(ctx, csv):
     """
     Gets the margin level.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("get-margin-trade", short_help="Gets the margin trade.")
 @click.argument("symbol")
@@ -353,7 +187,7 @@ def get_margin_trade(ctx, symbol, volume, csv):
     Arguments:
         SYMBOL: Symbol (e.g., EURUSD).
     """
-    run(ctx, symbol=symbol, volume=volume, csv=csv)
+    pass
 
 @cli.command("get-news", short_help="Gets the news.")
 @click.option("--start", type=DateTimeType(), default=0, help="Start time.")
@@ -364,7 +198,7 @@ def get_news(ctx, start, end, csv):
     """
     Gets the news.
     """
-    run(ctx, start=start, end=end, csv=csv)
+    pass
 
 @cli.command("get-profit-calculation", short_help="Gets the profit calculation.")
 @click.argument("symbol")
@@ -383,7 +217,7 @@ def get_profit_calculation(ctx, symbol, cmd, volume, open, close, csv):
         SYMBOL: Symbol (e.g., EURUSD).
         CMD: Command (one of: BUY, SELL, BUY_LIMIT, SELL_LIMIT, BUY_STOP, SELL_STOP).
     """
-    run(ctx, symbol=symbol, cmd=cmd, volume=volume, open=open, close=close, csv=csv)
+    pass
 
 @cli.command("get-server-time", short_help="Gets the server time.")
 @click.csv_option
@@ -392,7 +226,7 @@ def get_server_time(ctx, csv):
     """
     Gets the server time.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("get-step-rules", short_help="Gets the step rules.")
 @click.csv_option
@@ -401,7 +235,7 @@ def get_step_rules(ctx, csv):
     """
     Gets the step rules.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("get-symbol", short_help="Gets the symbol information.")
 @click.argument("symbol")
@@ -415,7 +249,7 @@ def get_symbol(ctx, symbol, csv):
     Arguments:
         SYMBOL: Symbol (e.g., EURUSD).
     """
-    run(ctx, symbol=symbol, csv=csv)
+    pass
 
 @cli.command("get-tick-prices", short_help="Gets the tick prices.")
 @click.argument("symbols", nargs=-1)
@@ -431,7 +265,7 @@ def get_tick_prices(ctx, symbols, timestamp, level, csv):
     Arguments:
         SYMBOLS: List of symbols (e.g., EURUSD BITCOIN 11B.PL).
     """
-    run(ctx, symbols=symbols, timestamp=timestamp, level=level, csv=csv)
+    pass
 
 @cli.command("get-trade-records", short_help="Gets the trade records.")
 @click.argument("orders", nargs=-1, type=int)
@@ -445,7 +279,7 @@ def get_trade_records(ctx, orders, csv):
     Arguments:
         ORDERS: List of order numbers (e.g., 123456 123457).
     """
-    run(ctx, orders=orders, csv=csv)
+    pass
 
 @cli.command("get-trades", short_help="Gets the trades.")
 @click.option("--opened-only", "-o", default=True, is_flag=True, help="Opened only.")
@@ -455,7 +289,7 @@ def get_trades(ctx, opened_only, csv):
     """
     Gets the trades.
     """
-    run(ctx, opened_only=opened_only, csv=csv)
+    pass
 
 @cli.command("get-trades-history", short_help="Gets the trades history.")
 @click.option("--start", type=DateTimeType(), default=0, help="Start time.")
@@ -466,7 +300,7 @@ def get_trades_history(ctx, start, end, csv):
     """
     Gets the trades history.
     """
-    run(ctx, start=start, end=end, csv=csv)
+    pass
 
 @cli.command("get-trading-hours", short_help="Gets the trading hours.")
 @click.argument("symbols", nargs=-1)
@@ -480,7 +314,7 @@ def get_trading_hours(ctx, symbols, csv):
     Arguments:
         SYMBOLS: List of symbols (e.g., EURUSD BITCOIN 11B.PL).
     """
-    run(ctx, symbols=symbols, csv=csv)
+    pass
 
 @cli.command("get-version", short_help="Gets the version.")
 @click.csv_option
@@ -489,7 +323,7 @@ def get_version(ctx, csv):
     """
     Gets the version.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("listen-balance", short_help="Listen balance.")
 @click.csv_option
@@ -498,7 +332,7 @@ def listen_balance(ctx, csv):
     """
     Listen balance.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("listen-candles", short_help="Listen candles.")
 @click.argument("symbol")
@@ -512,7 +346,7 @@ def listen_candles(ctx, symbol, csv):
     Arguments:
         SYMBOL: Symbol (e.g., EURUSD).
     """
-    run(ctx, symbol=symbol, csv=csv)
+    pass
 
 @cli.command("listen-news", short_help="Listen news.")
 @click.csv_option
@@ -521,7 +355,7 @@ def listen_news(ctx, csv):
     """
     Listen news.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("listen-profits", short_help="Listen profits.")
 @click.csv_option
@@ -530,7 +364,7 @@ def listen_profits(ctx, csv):
     """
     Listen profits.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("listen-tick-prices", short_help="Listen tick prices.")
 @click.argument("symbol")
@@ -546,7 +380,7 @@ def listen_tick_prices(ctx, symbol, min_arrival_time, max_level, csv):
     Arguments:
         SYMBOL: Symbol (e.g., EURUSD).
     """
-    run(ctx, symbol=symbol, min_arrival_time=min_arrival_time, max_level=max_level, csv=csv)
+    pass
 
 @cli.command("listen-trades", short_help="Listen trades.")
 @click.csv_option
@@ -555,7 +389,7 @@ def listen_trades(ctx, csv):
     """
     Listen trades.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("listen-trade-status", short_help="Listen trade status.")
 @click.csv_option
@@ -564,7 +398,7 @@ def listen_trade_status(ctx, csv):
     """
     Listen trade status.
     """
-    run(ctx, csv=csv)
+    pass
 
 @cli.command("trade-transaction", short_help="Trade transaction.")
 @click.argument("symbol")
@@ -597,5 +431,4 @@ def trade_transaction(ctx, symbol, cmd, type, price, volume, sl, tp, order, expi
         xapi trade-transaction 4MS.PL SELL_LIMIT MODIFY --order 123456 --price 1.13 --volume 1
         xapi trade-transaction 4MS.PL SELL_LIMIT DELETE --order 123456
     """
-    run(ctx, symbol=symbol, cmd=cmd, type=type, price=price, volume=volume, sl=sl, tp=tp, order=order,
-        expiration=expiration, offset=offset, custom_comment=custom_comment, csv=csv)
+    pass

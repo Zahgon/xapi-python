@@ -15,208 +15,75 @@ class Socket(Connection):
         })
 
     async def logout(self):
-        return await self._transaction({
-            "command": "logout"
-        })
+        pass
 
     async def getAllSymbols(self):
-        return await self._transaction({
-            "command": "getAllSymbols"
-        })
+        pass
 
     async def getCalendar(self):
-        return await self._transaction({
-            "command": "getCalendar"
-        })
+        pass
 
     async def getChartLastRequest(self, symbol: str, start: int, period: PeriodCode):
-        return await self._transaction({
-            "command": "getChartLastRequest",
-            "arguments": {
-                "info": {
-                    "period": period.value,
-                    "start": start,
-                    "symbol": symbol
-                }
-            }
-        })
+        pass
 
     async def getChartRangeRequest(self, symbol: str, start: int, end: int, period: PeriodCode, ticks: int):
-        return await self._transaction({
-            "command": "getChartRangeRequest",
-            "arguments": {
-                "info": {
-                    "end": end,
-                    "period": period.value,
-                    "start": start,
-                    "symbol": symbol,
-                    "ticks": ticks
-                }
-            }
-        })
+        pass
 
     async def getCommissionDef(self, symbol: str, volume: float):
-        return await self._transaction({
-            "command": "getCommissionDef",
-            "arguments": {
-                "symbol": symbol,
-                "volume": volume
-            }
-        })
+        pass
 
     async def getCurrentUserData(self):
-        return await self._transaction({
-            "command": "getCurrentUserData"
-        })
+        pass
 
     async def getIbsHistory(self, start: int, end: int):
-        return await self._transaction({
-            "command": "getIbsHistory",
-            "arguments": {
-                "end": end,
-                "start": start
-            }
-        })
+        pass
 
     async def getMarginLevel(self):
-        return await self._transaction({
-            "command": "getMarginLevel"
-        })
+        pass
 
     async def getMarginTrade(self, symbol: str, volume: float):
-        return await self._transaction({
-            "command": "getMarginTrade",
-            "arguments": {
-                "symbol": symbol,
-                "volume": volume
-            }
-        })
+        pass
 
     async def getNews(self, start: int, end: int):
-        return await self._transaction({
-            "command": "getNews",
-            "arguments": {
-                "end": end,
-                "start": start
-            }
-        })
+        pass
 
     async def getProfitCalculation(self, symbol: str, cmd: TradeCmd, openPrice: float, closePrice: float, volume: float):
-        return await self._transaction({
-            "command": "getProfitCalculation",
-            "arguments": {
-                "closePrice": closePrice,
-                "cmd": cmd.value,
-                "openPrice": openPrice,
-                "symbol": symbol,
-                "volume": volume
-            }
-        })
+        pass
 
     async def getServerTime(self):
-        return await self._transaction({
-            "command": "getServerTime"
-        })
+        pass
 
     async def getStepRules(self):
-        return await self._transaction({
-            "command": "getStepRules"
-        })
+        pass
 
     async def getSymbol(self, symbol: str):
-        return await self._transaction({
-            "command": "getSymbol",
-            "arguments": {
-                "symbol": symbol
-            }
-        })
+        pass
 
     async def getTickPrices(self, symbols: List[str], timestamp: int, level: int = 0 ):
-        return await self._transaction({
-            "command": "getTickPrices",
-            "arguments": {
-                "level": level,
-                "symbols": symbols,
-                "timestamp": timestamp
-            }
-        })
+        pass
 
     async def getTradeRecords(self, orders: List[int]):
-        return await self._transaction({
-            "command": "getTradeRecords",
-            "arguments": {
-                "orders": orders
-            }
-        })
+        pass
 
     async def getTrades(self, openedOnly: bool = True):
-        return await self._transaction({
-            "command": "getTrades",
-            "arguments": {
-                "openedOnly": openedOnly
-            }
-        })
+        pass
 
     async def getTradesHistory(self, start: int, end: int = 0):
-        return await self._transaction({
-            "command": "getTradesHistory",
-            "arguments": {
-                "end": end,
-                "start": start
-            }
-        })
+        pass
 
     async def getTradingHours(self, symbols: List[str]):
-        return await self._transaction({
-            "command": "getTradingHours",
-            "arguments": {
-                "symbols": symbols
-            }
-        })
+        pass
 
     async def getVersion(self):
-        return await self._transaction({
-            "command": "getVersion"
-        })
+        pass
 
     async def ping(self):
-        return await self._transaction({
-            "command": "ping"
-        })
+        pass
 
     async def tradeTransaction(self, symbol: str, cmd: TradeCmd, type: TradeType, price: float, volume: float,
                                sl: float = 0, tp: float = 0, order: int = 0, expiration: int = 0,
                                offset: int = 0, customComment: str = str()):
-        if self.safe == True:
-            return {
-                "status": False,
-                'errorCode': 'N/A',
-                'errorDescr': 'Trading is disabled when safe=True'
-            }
-
-        return await self._transaction({
-            "command": "tradeTransaction",
-            "arguments": {
-                "tradeTransInfo": {
-                    "cmd": cmd.value,
-                    "customComment": customComment,
-                    "expiration": expiration,
-                    "offset": offset,
-                    "order": order,
-                    "price": price,
-                    "sl": sl,
-                    "symbol": symbol,
-                    "tp":   tp,
-                    "type": type.value,
-                    "volume": volume
-                }
-            }
-        })
+        pass
 
     async def tradeTransactionStatus(self, order: int):
-        return await self._transaction({
-            "command": "tradeTransactionStatus",
-            "arguments": {
-                "order": order
-            }
-        })
+        pass

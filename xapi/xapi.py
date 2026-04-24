@@ -17,9 +17,7 @@ class XAPI:
         """
         This is an asynchronous function that closes connection to the xStation5 trading platform.
         """
-
-        await self.socket.disconnect()
-        await self.stream.disconnect()
+        pass
 
 async def connect(
         accountId: str,

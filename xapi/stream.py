@@ -8,102 +8,52 @@ class Stream(Connection):
         self.streamSessionId = str()
 
     async def getBalance(self):
-        return await self._request({
-            "command": "getBalance",
-            "streamSessionId": self.streamSessionId
-        })
+        pass
 
     async def stopBalance(self):
-        return await self._request({
-            "command": "stopBalance"
-        })
+        pass
 
     async def getCandles(self, symbol: str):
-        return await self._request({
-            "command": "getCandles",
-            "streamSessionId": self.streamSessionId,
-            "symbol": symbol
-        })
+        pass
 
     async def stopCandles(self, symbol: str):
-        return await self._request({
-            "command": "stopCandles",
-            "symbol": symbol
-        })
+        pass
 
     async def getKeepAlive(self):
-        return await self._request({
-            "command": "getKeepAlive",
-            "streamSessionId": self.streamSessionId
-        })
+        pass
 
     async def stopKeepAlive(self):
-        return await self._request({
-            "command": "stopKeepAlive"
-        })
+        pass
 
     async def getNews(self):
-        return await self._request({
-            "command": "getNews",
-            "streamSessionId": self.streamSessionId
-        })
+        pass
 
     async def stopNews(self):
-        return await self._request({
-            "command": "stopNews"
-        }
-        )
+        pass
 
     async def getProfits(self):
-        return await self._request({
-            "command": "getProfits",
-            "streamSessionId": self.streamSessionId
-        })
+        pass
 
     async def stopProfits(self):
-        return await self._request({
-            "command": "stopProfits"
-        })
+        pass
 
     async def getTickPrices(self, symbol: str, minArrivalTime: int = 0, maxLevel: int = 2):
-        return await self._request({
-            "command": "getTickPrices",
-            "streamSessionId": self.streamSessionId,
-            "symbol": symbol,
-            "minArrivalTime": minArrivalTime,
-            "maxLevel": maxLevel
-        })
+        pass
 
     async def stopTickPrices(self, symbol: str):
-        return await self._request({
-            "command": "stopTickPrices",
-            "symbol": symbol
-        })
+        pass
 
     async def getTrades(self):
-        return await self._request({
-            "command": "getTrades",
-            "streamSessionId": self.streamSessionId
-        })
+        pass
 
     async def stopTrades(self):
-        return await self._request({
-            "command": "stopTrades"
-        })
+        pass
 
     async def getTradeStatus(self):
-        return await self._request({
-            "command": "getTradeStatus",
-            "streamSessionId": self.streamSessionId
-        })
+        pass
 
     async def stopTradeStatus(self):
-        return await self._request({
-            "command": "stopTradeStatus"
-        })
+        pass
 
     async def ping(self):
-        return await self._request({
-            "command": "ping",
-            "streamSessionId": self.streamSessionId
-        })
+        pass
